@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon App Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --dark-bg: #0e0e0e; --glass-bg: rgba(20, 20, 30, 0.5); --blur-effect: blur(12px);
+            --neon-pink: #ff00ff; --neon-cyan: #00ffff; --neon-green: #39ff14; --neon-purple: #9f00ff;
+            --text-color: #f0f0f0; --gold: #FFD700;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--dark-bg); color: var(--text-color); background-image: radial-gradient(circle at top right, rgba(255, 0, 255, 0.2), transparent 40%), radial-gradient(circle at bottom left, rgba(0, 255, 255, 0.2), transparent 40%); background-attachment: fixed; }
+        .header { padding: 15px 20px; background: var(--glass-bg); -webkit-backdrop-filter: var(--blur-effect); backdrop-filter: var(--blur-effect); border-bottom: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+        #menu-icon { font-size: 2rem; cursor: pointer; }
+        .header-controls { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; }
+        .filters { display: flex; gap: 15px; }
+        .btn { padding: 10px 25px; border: 2px solid var(--neon-pink); background: transparent; color: white; font-size: 1rem; font-weight: 700; cursor: pointer; border-radius: 50px; transition: all 0.3s ease; box-shadow: 0 0 10px var(--neon-pink); }
+        .btn.active, .btn:hover { background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink)); box-shadow: 0 0 20px var(--neon-pink); border-color: var(--neon-pink); transform: translateY(-2px); }
+        .submit-btn { background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink)); border: none; }
+        #search-bar { width: 90%; max-width: 400px; padding: 12px 20px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50px; color: var(--text-color); font-size: 1rem; transition: all 0.3s ease; }
+        #content-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 20px; padding: 20px; }
+        .card { background: var(--glass-bg); -webkit-backdrop-filter: var(--blur-effect); backdrop-filter: var(--blur-effect); border-radius: 20px; overflow: hidden; border: 1px solid rgba(0, 255, 255, 0.5); box-shadow: 0 4px 10px rgba(0,0,0,0.3), 0 0 10px var(--neon-cyan); display: flex; flex-direction: column; transition: all 0.3s ease; }
+        .card:hover { transform: translateY(-5px) scale(1.03); }
+        .card.app-card { border-color: rgba(255, 0, 255, 0.5); box-shadow: 0 4px 10px rgba(0,0,0,0.3), 0 0 10px var(--neon-pink); }
+        .card-logo { width: 100%; height: 100px; object-fit: cover; }
+        .card-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; text-align: center; }
+        .card-title { font-size: 0.9rem; font-weight: 700; }
+        .play-btn { margin-top: auto; padding: 10px; border: none; background: linear-gradient(45deg, #00b3b3, var(--neon-green)); color: var(--dark-bg); font-weight: 700; font-size: 0.9rem; cursor: pointer; border-radius: 50px; transition: all 0.3s ease; box-shadow: 0 0 15px var(--neon-green); }
+        .stars { font-size: 1.1rem; color: #777; cursor: pointer; }
+        .stars .star.rated { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
+        .avg-rating { font-size: 0.7rem; color: #aaa; margin-top: 5px; }
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: #000; }
+        .modal .close-btn { position: absolute; top: 15px; right: 20px; color: rgba(255,255,255,0.7); font-size: 2.5rem; font-weight: bold; cursor: pointer; z-index: 2001; text-shadow: 0 0 10px black; }
+        .modal .close-btn:hover { color: white; }
+        .modal-body { width: 100%; height: 100%; }
+        .modal-body iframe { width: 100%; height: 100%; border: none; }
+        .side-menu { position: fixed; top: 0; left: 0; width: 300px; height: 100%; background: var(--dark-bg); z-index: 1002; transform: translateX(-100%); transition: transform 0.3s ease-in-out; border-right: 1px solid rgba(255,255,255,0.2); box-shadow: 10px 0 30px rgba(0,0,0,0.5); padding: 60px 20px; display: flex; flex-direction: column; gap: 20px; }
+        .side-menu.open { transform: translateX(0); }
+        .close-menu-btn { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; }
+        .menu-item { font-size: 1.5rem; font-weight: 700; cursor: pointer; background: linear-gradient(90deg, var(--neon-pink), var(--neon-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .page { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--dark-bg); z-index: 1001; padding: 20px; display: none; overflow-y: auto; align-items: center; justify-content: center; flex-direction: column; }
+        .page-header { position: absolute; top: 20px; left: 20px; display: flex; align-items: center; gap: 20px; }
+        .back-btn { font-size: 2rem; font-weight: bold; cursor: pointer; }
+        .page h2 { background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; text-align: center; }
+        /* UPDATED: Form UI Styles */
+        .form-container { width: 100%; max-width: 600px; background: var(--glass-bg); -webkit-backdrop-filter: var(--blur-effect); backdrop-filter: var(--blur-effect); padding: 30px; border-radius: 25px; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .form-container form { display: flex; flex-direction: column; gap: 20px; }
+        .form-container input, .form-container textarea, .form-container select { width: 100%; padding: 15px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; color: var(--text-color); font-size: 1rem; }
+        .form-container textarea { min-height: 200px; }
+        #my-uploads-list .upload-item { background: rgba(0,0,0,0.3); padding: 15px; border-radius: 15px; margin-bottom: 10px; }
+        #my-uploads-list .upload-item.pending { border-left: 4px solid gold; }
+        #my-uploads-list .upload-item.live { border-left: 4px solid var(--neon-green); }
+    </style>
+</head>
+<body>
+    <header class="header"><span id="menu-icon">☰</span><div class="header-controls"><div class="filters"><button class="btn active" id="filter-all">All</button><button class="btn" id="filter-games">Games</button><button class="btn" id="filter-apps">Apps</button></div><input type="text" id="search-bar" placeholder="Search..."></div></header>
+    <main id="content-grid"></main>
+    <div id="side-menu" class="side-menu"><span class="close-menu-btn">×</span><a class="menu-item" id="profile-link">User Profile</a><a class="menu-item" id="upload-link">Upload App/Game</a></div>
+    <div id="profile-page" class="page">
+        <div class="page-header"><span class="back-btn">←</span></div>
+        <div class="form-container"><h2>User Profile</h2><form id="profile-form"><input type="text" id="user-name" placeholder="Your Name" required><input type="email" id="user-email" placeholder="Your Email" required><button type="submit" class="btn submit-btn">Save Profile</button></form></div>
+    </div>
+    <div id="upload-page" class="page">
+        <div class="page-header"><span class="back-btn">←</span></div>
+        <div class="form-container"><h2>Submit Your Creation</h2><form id="upload-form"><textarea id="upload-html" placeholder="Paste your HTML code here..." required></textarea><input type="text" id="upload-title" placeholder="Title of your creation" required><input type="url" id="upload-logo-url" placeholder="Paste Image URL for logo" required><select id="upload-type" required><option value="" disabled selected>Select Type...</option><option value="game">Game</option><option value="app">App</option></select><button type="submit" class="btn submit-btn">Submit for Review</button></form></div>
+    </div>
+    <div id="play-modal" class="modal"><span class="close-btn">×</span><div class="modal-body"><iframe id="play-frame"></iframe></div></div>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+  apiKey: "AIzaSyAeDUm5IvM14XxnYbj9YTPbEaiA7Y9fEx4",
+  authDomain: "app-store-i.firebaseapp.com",
+  databaseURL: "https://app-store-i-default-rtdb.firebaseio.com",
+  projectId: "app-store-i",
+  storageBucket: "app-store-i.firebasestorage.app",
+  messagingSenderId: "67575035174",
+  appId: "1:67575035174:web:4225613b2df58b43afbde7"
+};
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const menuIcon = document.getElementById('menu-icon'), sideMenu = document.getElementById('side-menu');
+        const profileLink = document.getElementById('profile-link'), profilePage = document.getElementById('profile-page');
+        const uploadLink = document.getElementById('upload-link'), uploadPage = document.getElementById('upload-page'), uploadForm = document.getElementById('upload-form');
+        const contentGrid = document.getElementById('content-grid');
+        let allItems = [], currentFilter = 'all';
+
+        function showPage(pageToShow) { sideMenu.classList.remove('open'); document.querySelectorAll('.page').forEach(p => p.style.display = 'none'); pageToShow.style.display = 'flex'; document.querySelector('.header').style.display = 'none'; contentGrid.style.display = 'none'; }
+        function showMainContent() { document.querySelectorAll('.page').forEach(p => p.style.display = 'none'); document.querySelector('.header').style.display = 'flex'; contentGrid.style.display = 'grid'; }
+        menuIcon.addEventListener('click', () => sideMenu.classList.add('open'));
+        document.querySelector('#side-menu .close-menu-btn').addEventListener('click', () => sideMenu.classList.remove('open'));
+        document.querySelectorAll('.back-btn').forEach(btn => btn.addEventListener('click', showMainContent));
+        profileLink.addEventListener('click', () => showPage(profilePage));
+        uploadLink.addEventListener('click', () => showPage(uploadPage));
+
+        document.getElementById('profile-form').addEventListener('submit', (e) => { e.preventDefault(); const userInfo = { name: document.getElementById('user-name').value, email: document.getElementById('user-email').value }; localStorage.setItem('userInfo', JSON.stringify(userInfo)); alert('Profile saved!'); showMainContent(); });
+        function loadProfileData() { const userInfo = JSON.parse(localStorage.getItem('userInfo')); if (userInfo) { document.getElementById('user-name').value = userInfo.name; document.getElementById('user-email').value = userInfo.email; listenForNotifications(); } }
+        
+        uploadForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+            if (!userInfo || !userInfo.name || !userInfo.email) { alert('Please save your name and email in the User Profile section before submitting.'); showPage(profilePage); return; }
+            const submission = { title: document.getElementById('upload-title').value, htmlCode: document.getElementById('upload-html').value, logoUrl: document.getElementById('upload-logo-url').value, type: document.getElementById('upload-type').value, userName: userInfo.name, userEmail: userInfo.email, status: 'pending', submittedAt: Date.now() };
+            db.ref('pendingSubmissions').push(submission).then(() => { alert('Submission received for review!'); uploadForm.reset(); showMainContent(); }).catch(err => alert(err.message));
+        });
+
+        function listenForNotifications() { const userInfo = JSON.parse(localStorage.getItem('userInfo')); if (!userInfo || !userInfo.email) return; const sanitizedEmail = userInfo.email.replace(/[.#$[\]]/g, "_"); const ref = db.ref('notifications/' + sanitizedEmail); ref.on('child_added', snapshot => { const notification = snapshot.val(); alert(`Notification: ${notification.message}`); snapshot.ref.remove(); }); }
+        
+        loadProfileData();
+
+        db.ref('items').on('value', (snapshot) => { const data = snapshot.val(); allItems = data ? Object.keys(data).map(key => ({ id: key, ...data[key] })) : []; allItems.reverse(); renderContent(); });
+        
+        // --- FIXED: Filter Logic ---
+        function renderContent() {
+            let filteredItems = allItems;
+            if (currentFilter !== 'all') {
+                filteredItems = filteredItems.filter(item => item.type === currentFilter);
+            }
+            const searchTerm = document.getElementById('search-bar').value.toLowerCase();
+            if (searchTerm) {
+                filteredItems = filteredItems.filter(item => item.title.toLowerCase().includes(searchTerm));
+            }
+            contentGrid.innerHTML = '';
+            if (filteredItems.length === 0) { contentGrid.innerHTML = `<p style="text-align:center; grid-column: 1 / -1;">No items found.</p>`; return; }
+            filteredItems.forEach(item => { const card = document.createElement('div'); card.className = `card ${item.type}-card`; const avgRatingText = item.avgRating ? item.avgRating.toFixed(1) : 'NR'; card.innerHTML = `<img src="${item.logoUrl}" class="card-logo" onerror="this.style.display='none'"> <div class="card-body"> <h3 class="card-title">${item.title}</h3> <button class="play-btn" data-id="${item.id}">Play</button> <div class="rating-container"> <div class="stars" data-id="${item.id}"> ${[1,2,3,4,5].map(i => `<span class="star" data-value="${i}">★</span>`).join('')} </div> <div class="avg-rating">Avg: ${avgRatingText} (${item.totalRatings||0})</div> </div> </div>`; contentGrid.appendChild(card); });
+            attachEventListeners();
+        }
+
+        document.querySelectorAll('.filters .btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filters .btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                let filterValue = e.target.id.replace('filter-', '');
+                currentFilter = filterValue === 'games' ? 'game' : (filterValue === 'apps' ? 'app' : 'all');
+                renderContent();
+            });
+        });
+
+        function attachEventListeners() { document.querySelectorAll('.play-btn').forEach(btn => btn.addEventListener('click', handlePlayClick)); document.querySelectorAll('.stars').forEach(starContainer => { const itemId = starContainer.dataset.id, userRating = localStorage.getItem(`rated_${itemId}`); if (userRating) highlightStars(starContainer, userRating); starContainer.addEventListener('click', (e) => { if (e.target.classList.contains('star')) handleRatingClick(e); }); }); }
+        const playModal = document.getElementById('play-modal'), playFrame = document.getElementById('play-frame');
+        function handlePlayClick(e) { const item = allItems.find(i => i.id === e.target.dataset.id); if (item) { const fullScreenCss = '<style>html, body { margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; } * { box-sizing: border-box; }</style>'; playFrame.srcdoc = fullScreenCss + item.htmlCode; playModal.style.display = 'block'; } }
+        document.querySelector('#play-modal .close-btn').onclick = () => { playModal.style.display = 'none'; playFrame.srcdoc = ''; };
+        function handleRatingClick(e) { const star = e.target, itemId = star.parentElement.dataset.id, rating = parseInt(star.dataset.value); if (localStorage.getItem(`rated_${itemId}`)) return alert("You've already rated this!"); localStorage.setItem(`rated_${itemId}`, rating); highlightStars(star.parentElement, rating); db.ref(`items/${itemId}`).transaction(d => { if (d) { d.totalRatings = (d.totalRatings || 0) + 1; d.sumOfRatings = (d.sumOfRatings || 0) + rating; d.avgRating = d.sumOfRatings / d.totalRatings; } return d; }); }
+        function highlightStars(container, rating) { container.querySelectorAll('.star').forEach(s => { s.classList.remove('rated'); if (parseInt(s.dataset.value) <= rating) s.classList.add('rated'); }); }
+    </script>
+</body>
+</html>
